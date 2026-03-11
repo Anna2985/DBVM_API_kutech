@@ -134,6 +134,14 @@ namespace DB2VM_API.Controller._API_處方取得
         public string order(string? BarCode)
         {
             List<OrderClass> orderClasses = OrderClass.get_by_barcode(API_Server, BarCode);
+            List<string> guids = orderClasses.Select(x => x.GUID).ToList();
+            returnData returnData_orderConfig = orderConfigClass.get_by_orderGUID(API_Server, guids);
+            List<orderConfigClass> orderConfigClasses = returnData_orderConfig.Data.ObjToClass<List<orderConfigClass>>();
+            foreach(var item in orderClasses)
+            {
+                List<orderConfigClass> orderConfigs = orderConfigClasses.Where(x => x.Order_GUID == item.GUID).ToList();
+                item.orderConfig = orderConfigs;
+            }
             returnData returnData = new returnData();
             returnData.Data = orderClasses;
             returnData.Code = 200;
